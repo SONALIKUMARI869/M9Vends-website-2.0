@@ -1,0 +1,584 @@
+/* index.css */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+@import "tailwindcss";
+
+/* =========================================
+   M9VENDS — GLOBAL DESIGN SYSTEM
+   ========================================= */
+
+:root {
+  color-scheme: light;
+
+  /* Official logo colours */
+  --m9-navy: #023064;
+  --m9-blue: #024e85;
+  --m9-ocean: #026ba8;
+  --m9-cyan: #11ebef;
+  --m9-aqua: #90fbfc;
+  --m9-ice: #d9f4f5;
+  --m9-green: #067636;
+  --m9-vibrant: #69d225;
+  --m9-lime: #a2ee29;
+
+  /* Website palette */
+  --m9-background: #f8f5e9;
+  --m9-surface: #ffffff;
+  --m9-surface-soft: #f0f2e9;
+  --m9-text: #142b45;
+  --m9-muted: #586d7e;
+  --m9-border: #dce3d9;
+
+  --m9-forest: #063d2b;
+  --m9-emerald: #004d3b;
+  --m9-teal: #087e83;
+  --m9-mint: #66d1c5;
+
+  /* Typography */
+  --font-heading: "Manrope", sans-serif;
+  --font-body: "Manrope", sans-serif;
+
+  /* Layout */
+  --page-width: 1240px;
+  --page-padding: clamp(1.25rem, 5vw, 5rem);
+
+  /* Shape and transitions */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --transition-fast: 180ms ease;
+  --transition-base: 280ms ease;
+}
+
+/* =========================================
+   BASE STYLES
+   ========================================= */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: auto;
+    background: var(--m9-background);
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--m9-text);
+    background: var(--m9-background);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body,
+  button,
+  input,
+  textarea,
+  select {
+    font-family: var(--font-body);
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font-size: inherit;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  img,
+  video {
+    display: block;
+    max-width: 100%;
+  }
+
+  img {
+    height: auto;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin-top: 0;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    color: var(--m9-text);
+  }
+
+  p {
+    margin-top: 0;
+  }
+
+  ::selection {
+    color: var(--m9-surface);
+    background: var(--m9-teal);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--m9-teal);
+    outline-offset: 4px;
+  }
+}
+
+/* =========================================
+   REUSABLE LAYOUT
+   ========================================= */
+
+.m9-container {
+  width: min(calc(100% - var(--page-padding) * 2), var(--page-width));
+  margin-inline: auto;
+}
+
+.m9-section {
+  padding-block: clamp(4rem, 8vw, 6rem);
+}
+
+.m9-eyebrow {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--m9-teal);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* =========================================
+   BUTTONS
+   ========================================= */
+
+.m9-button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.8rem 1.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.m9-button-primary {
+  color: var(--m9-surface);
+  background: var(--m9-emerald);
+}
+
+.m9-button-primary:hover {
+  background: var(--m9-forest);
+  transform: translateY(-2px);
+}
+
+.m9-button-secondary {
+  color: var(--m9-text);
+  background: transparent;
+  border-color: var(--m9-border);
+}
+
+.m9-button-secondary:hover {
+  border-color: var(--m9-teal);
+  background: var(--m9-surface-soft);
+}
+
+/* =========================================
+   SURFACES AND DIVIDERS
+   ========================================= */
+
+.m9-card {
+  overflow: hidden;
+  background: var(--m9-surface);
+  border: 1px solid var(--m9-border);
+  border-radius: var(--radius-md);
+}
+
+.m9-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--m9-border);
+}
+
+/* =========================================
+   SECTION BACKGROUNDS
+   ========================================= */
+
+@layer components {
+  .section-ivory {
+    color: var(--m9-text);
+    background: var(--m9-background);
+  }
+
+  .section-forest {
+    color: var(--m9-surface);
+    background: var(--m9-forest);
+  }
+
+  .section-forest h1,
+  .section-forest h2,
+  .section-forest h3,
+  .section-forest h4,
+  .section-forest h5,
+  .section-forest h6 {
+    color: var(--m9-surface);
+  }
+
+  .section-emerald {
+    color: var(--m9-surface);
+    background: var(--m9-emerald);
+  }
+
+  .section-emerald h1,
+  .section-emerald h2,
+  .section-emerald h3,
+  .section-emerald h4,
+  .section-emerald h5,
+  .section-emerald h6 {
+    color: var(--m9-surface);
+  }
+
+  .section-white {
+    color: var(--m9-text);
+    background: var(--m9-surface);
+  }
+
+  .section-blue {
+    color: var(--m9-surface);
+    background: var(--m9-navy);
+  }
+
+  .section-blue h1,
+  .section-blue h2,
+  .section-blue h3,
+  .section-blue h4,
+  .section-blue h5,
+  .section-blue h6 {
+    color: var(--m9-surface);
+  }
+
+  .section-ice {
+    color: var(--m9-text);
+    background: var(--m9-ice);
+  }
+}
+
+/* =========================================
+   PAGE TRANSITIONS
+   ========================================= */
+
+.m9-route-main {
+  width: 100%;
+}
+
+/* Opacity only — a transform on an ancestor would break scene pinning. */
+.m9-page-transition .m9-scene-pin {
+  animation: m9-page-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Scene 2+ ke upar halka shadow, taaki same-colour scenes ka slide-over dikhe */
+.m9-scene-track:not(:first-child) > .m9-scene-pin {
+  box-shadow: 0 -18px 40px rgba(6, 61, 43, 0.12);
+}
+
+/* Non-home / reduced-motion (native flow) mein shadow nahi */
+html.m9-scenes-native .m9-scene-track > .m9-scene-pin {
+  box-shadow: none;
+}
+
+/* Last scene: footer ke liye reserve ki gayi padding bhi scene ke colour mein dikhe */
+.m9-scene-pin:has(.m9-scroll-slice--last) {
+  background: var(--m9-forest);
+}
+
+@keyframes m9-page-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* =========================================
+   SECTION REVEAL ANIMATIONS
+   ========================================= */
+
+.m9-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 750ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.m9-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* =========================================
+   FULL-VIEWPORT SCENE STACK
+   Each major section pins to the viewport.
+   The next section slides up over it.
+   ========================================= */
+
+.m9-scroll-root {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.m9-route-content,
+.m9-route-content > main,
+.m9-scene-track {
+  display: contents;
+}
+
+.m9-scene-pin {
+  position: sticky;
+  top: var(--m9-scene-top, 0px);
+  height: var(--m9-scene-pin-height, 100svh);
+  overflow: hidden;
+  background: var(--m9-background);
+}
+
+.m9-scene-shift {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.m9-scene-shift > * {
+  flex: 1 0 auto;
+  min-height: 100%;
+}
+
+.m9-scene-shift > .m9-scroll-slice:not(.m9-scroll-slice--hero) {
+  display: flex;
+  flex-direction: column;
+}
+
+.m9-scene-shift > .m9-scroll-slice:not(.m9-scroll-slice--hero) > section {
+  flex: 1 0 auto;
+}
+
+.m9-scene-shift .min-h-screen,
+.m9-scene-shift .min-h-dvh,
+.m9-scene-shift .min-h-svh {
+  min-height: 100%;
+}
+
+.m9-scene-spacer {
+  display: block;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Hero already fills one screen; keep it inside the pin, not 100vh plus the pin. */
+.m9-scene-shift:has(> .m9-scroll-slice--hero) {
+  height: 100%;
+}
+
+.m9-scroll-slice--hero,
+.m9-scroll-slice--hero > section,
+.m9-scroll-slice--hero .min-h-screen {
+  height: 100%;
+  min-height: 100%;
+}
+
+/* =========================================
+   BRANDED LOADER
+   ========================================= */
+
+.m9-loader {
+  animation: m9-loader-appear 350ms ease both;
+}
+
+.m9-loader-mark {
+  animation: m9-loader-breathe 1800ms ease-in-out infinite;
+}
+
+.m9-loader-ring {
+  animation: m9-loader-spin 1200ms linear infinite;
+}
+
+.m9-loader-progress-bar {
+  animation: m9-loader-progress 700ms ease-in-out both;
+}
+
+@keyframes m9-loader-appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes m9-loader-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes m9-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes m9-loader-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* =========================================
+   GLOBAL SCROLLBAR HIDE
+   Keep normal scrolling enabled
+   ========================================= */
+
+html,
+body,
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+*::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-track {
+  display: none !important;
+  background: transparent !important;
+}
+
+/* =========================================
+   GLOBAL LAYOUT
+   ========================================= */
+
+#root {
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* =========================================
+   REDUCED MOTION — NORMAL DOCUMENT FLOW
+   ========================================= */
+
+html.m9-scenes-native .m9-scene-pin {
+  position: relative;
+  top: auto;
+  height: auto;
+  overflow: visible;
+  background: transparent;
+}
+
+html.m9-scenes-native .m9-scene-shift {
+  height: auto;
+  min-height: 0;
+}
+
+/* Page's own Tailwind classes (bg, overflow, min-h, position) decide the look. */
+html.m9-scenes-native .m9-scene-shift > * {
+  min-height: revert-layer;
+}
+
+html.m9-scenes-native .m9-scene-spacer {
+  display: none;
+}
+
+/* =========================================
+   ACCESSIBILITY
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .m9-reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .m9-page-transition .m9-scene-pin {
+    animation: none;
+  }
+
+  .m9-scene-pin,
+  .m9-scene-shift,
+  .m9-scene-shift > * {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .m9-scene-spacer {
+    display: none;
+  }
+
+  .m9-loader-mark,
+  .m9-loader-ring,
+  .m9-loader-progress-bar {
+    animation: none;
+  }
+}
