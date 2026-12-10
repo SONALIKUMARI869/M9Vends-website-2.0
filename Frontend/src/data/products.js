@@ -1,3 +1,8 @@
+
+import bookVendingImage from "../assets/images/Futuristic M9Vends Book Vending Machine.png";
+import officeVendingImage from "../assets/images/Futuristic M9Vends Office Vending Machine.png";
+import showroomVendingImage from "../assets/images/Futuristic M9Vends Showroom Vending Machine.png";
+
 export const products = [
     {
         slug: "semi-automatic-vending-machine",
@@ -29,6 +34,7 @@ export const products = [
         status: "In Development",
         statusColor: "bg-[#E1F1F2] text-[#075D69]",
         stageIndex: 1,
+        image: showroomVendingImage,
         summary:
             "An evolving platform combining automated dispensing, embedded control and connectivity.",
         description:
@@ -51,6 +57,7 @@ export const products = [
         status: "Concept",
         statusColor: "bg-[#F3EBDD] text-[#805C25]",
         stageIndex: 0,
+        image: officeVendingImage,
         summary:
             "A proposed two-zone machine for packaged snacks and cold beverages.",
         description:
@@ -72,6 +79,7 @@ export const products = [
         status: "Prototype / In Development",
         statusColor: "bg-[#E9EBDD] text-[#405C4D]",
         stageIndex: 1,
+        image: bookVendingImage,
         summary:
             "A vending concept that makes books and educational products accessible through automated dispensing.",
         description:

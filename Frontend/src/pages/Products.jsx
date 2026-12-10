@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import SceneStack from "../components/common/SceneStack";
 import { products } from "../data/products";
@@ -62,6 +63,17 @@ function ProductCard({ product }) {
           {product.status}
         </span>
       </div>
+
+      {product.image && (
+        <div className="mt-6 overflow-hidden border border-[#D8DDCE] bg-[#E9EBDD]">
+          <img
+            src={product.image}
+            alt={product.name}
+            loading="lazy"
+            className="aspect-[16/9] w-full object-cover object-center transition-transform duration-500 hover:scale-[1.02]"
+          />
+        </div>
+      )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_auto] lg:items-end lg:gap-14">
         <div>
@@ -179,9 +191,11 @@ export default function Products() {
                 <span className="text-xs font-bold tracking-widest text-[#64816B]">
                   {product.number}
                 </span>
+
                 <h3 className="mt-5 text-base font-bold leading-snug text-[#063D2B]">
                   {product.name}
                 </h3>
+
                 <span className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-[#64816B] transition-colors group-hover:text-[#063D2B]">
                   View details <span aria-hidden="true">↗</span>
                 </span>
@@ -322,7 +336,6 @@ export default function Products() {
           </Link>
         </div>
       </section>
-
     </SceneStack>
   );
 }

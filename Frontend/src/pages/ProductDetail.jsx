@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import SceneStack from "../components/common/SceneStack";
@@ -77,7 +78,7 @@ export default function ProductDetail() {
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch {
-            /* clipboard available nahi, ignore */
+            /* Clipboard unavailable; ignore. */
         }
     };
 
@@ -151,6 +152,17 @@ export default function ProductDetail() {
             <section className="flex flex-1 flex-col justify-center bg-[#F8F5E9] py-14 sm:py-24">
                 <div className={`${CONTAINER} grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14`}>
                     <div>
+                        {product.image && (
+                            <div className="mb-8 overflow-hidden border border-[#D8DDCE] bg-[#E9EBDD]">
+                                <img
+                                    src={product.image}
+                                    alt={product.name}
+                                    loading="lazy"
+                                    className="aspect-[16/9] w-full object-cover object-center"
+                                />
+                            </div>
+                        )}
+
                         <SectionLabel>Overview</SectionLabel>
                         <h2 className="mt-6 text-2xl font-semibold leading-tight tracking-tight text-[#063D2B] sm:text-4xl">
                             About this solution
@@ -214,6 +226,7 @@ export default function ProductDetail() {
                         {STAGES.map((stage, i) => {
                             const done = i < product.stageIndex;
                             const current = i === product.stageIndex;
+
                             return (
                                 <li
                                     key={stage}
