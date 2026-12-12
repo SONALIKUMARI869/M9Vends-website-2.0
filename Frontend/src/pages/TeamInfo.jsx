@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -15,9 +14,9 @@ import SceneStack from "../components/common/SceneStack";
 const leadership = [
   {
     name: "Lavish Goyal",
-    role: "Founder",
+    role: "Founder & CEO",
     group: "Leadership",
-    department: "Management · Founder & CEO",
+    department: "Founder & CEO",
     description:
       "Focused on taking automated concepts from the drawing board to commercial reality, Lavish works at the intersection of systems architecture, lean operations, and cross-functional execution. His work involves designing end-to-end workflows, coordinating supply chains, and driving the hands-on execution required to build a viable business.",
     focus: [
@@ -31,7 +30,7 @@ const leadership = [
   },
   {
     name: "Durgesh Varule",
-    role: "Director",
+    role: "Director of Mechanical Team",
     group: "Leadership",
     department: "Design & Development · Mechanical Team",
     description:
@@ -47,7 +46,7 @@ const leadership = [
   },
   {
     name: "Rishi Mishra",
-    role: "Director",
+    role: "Director of Operation & Software Team",
     group: "Leadership",
     department: "Operations & Software Team",
     description:
@@ -251,9 +250,7 @@ function MemberCard({ member, dark = false, onSelect }) {
           {member.name}
         </h3>
 
-        <p className="text-sm font-semibold text-[#64816B]">
-          {member.role}
-        </p>
+        <p className="text-sm font-semibold text-[#64816B]">{member.role}</p>
 
         <button
           type="button"
@@ -267,9 +264,43 @@ function MemberCard({ member, dark = false, onSelect }) {
   );
 }
 
+/* Types text from first to last character.
+   Full text space is reserved up front (invisible part) so the layout never jumps. */
+function Typewriter({ text = "", delay = 0, speed = 20 }) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let interval;
+    const timeout = setTimeout(() => {
+      interval = setInterval(() => {
+        setCount((c) => {
+          if (c >= text.length) {
+            clearInterval(interval);
+            return c;
+          }
+          return c + 1;
+        });
+      }, speed);
+    }, delay);
+
+    return () => {
+      clearTimeout(timeout);
+      clearInterval(interval);
+    };
+  }, [text, delay, speed]);
+
+  return (
+    <>
+      <span>{text.slice(0, count)}</span>
+      <span className="invisible">{text.slice(count)}</span>
+    </>
+  );
+}
+
 /* Modal rendered through a portal outside SceneStack. */
 function MemberModal({ member, onClose }) {
   const [show, setShow] = useState(false);
+  const [typingDone, setTypingDone] = useState(false);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setShow(true));
@@ -298,11 +329,32 @@ function MemberModal({ member, onClose }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const anim = (delay, extra = "") => ({
+  /* ---------- Typing timeline (one after another) ---------- */
+  const SPEED = 16; // ms per character (lower = faster)
+  const START = 350; // wait for the modal open animation
+
+  const line1 = `${member.group} · ${member.role}`;
+  const name = member.name;
+  const dept = member.department || "";
+  const desc = member.description || "";
+
+  const t1 = START;
+  const t2 = t1 + line1.length * SPEED;
+  const t3 = t2 + name.length * SPEED;
+  const t4 = t3 + dept.length * SPEED;
+  const tEnd = t4 + desc.length * SPEED;
+
+  // Focus areas, skills and footer appear after the text is fully typed
+  useEffect(() => {
+    const id = setTimeout(() => setTypingDone(true), tEnd + 100);
+    return () => clearTimeout(id);
+  }, [tEnd]);
+
+  const reveal = (delay, extra = "") => ({
     className: `transition-all duration-500 ease-out ${extra} ${
-      show ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+      typingDone ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
     }`,
-    style: { transitionDelay: show ? `${delay}ms` : "0ms" },
+    style: { transitionDelay: typingDone ? `${delay}ms` : "0ms" },
   });
 
   return createPortal(
@@ -315,8 +367,9 @@ function MemberModal({ member, onClose }) {
       aria-modal="true"
       aria-label={member.name}
     >
+      {/* Height is automatic: grows with content, scrolls only if taller than the screen */}
       <div
-        className={`relative flex max-h-[94svh] w-full max-w-6xl flex-col overflow-y-auto rounded-2xl bg-[#F8F5E9] shadow-2xl transition-all duration-300 ease-out md:h-[80svh] md:max-h-[820px] md:flex-row md:overflow-hidden ${
+        className={`relative flex max-h-[94svh] w-full max-w-6xl flex-col overflow-y-auto rounded-2xl bg-[#F8F5E9] shadow-2xl transition-all duration-300 ease-out md:max-h-[90svh] md:min-h-[480px] md:flex-row md:overflow-hidden ${
           show
             ? "translate-y-0 scale-100 opacity-100"
             : "translate-y-6 scale-95 opacity-0"
@@ -332,9 +385,9 @@ function MemberModal({ member, onClose }) {
           ×
         </button>
 
-        {/* Profile image */}
+        {/* Profile image (stretches to the height of the text side) */}
         <div
-          className={`flex h-[42svh] max-h-[380px] min-h-[220px] shrink-0 items-center justify-center overflow-hidden bg-[#E9EBDD] transition-all duration-700 ease-out md:h-full md:max-h-none md:w-[48%] ${
+          className={`relative h-[42svh] max-h-[380px] min-h-[220px] shrink-0 overflow-hidden bg-[#E9EBDD] transition-all duration-700 ease-out md:h-auto md:max-h-none md:min-h-[480px] md:w-[48%] ${
             show ? "scale-100 opacity-100" : "scale-105 opacity-0"
           }`}
         >
@@ -342,103 +395,83 @@ function MemberModal({ member, onClose }) {
             <img
               src={member.image}
               alt={member.name}
-              className="h-full w-full object-contain object-center"
+              className="absolute inset-0 h-full w-full object-contain object-center"
             />
           ) : (
-            <span className="text-7xl font-semibold tracking-wide text-[#64816B] sm:text-8xl">
+            <span className="absolute inset-0 flex items-center justify-center text-7xl font-semibold tracking-wide text-[#64816B] sm:text-8xl">
               {initials(member.name)}
             </span>
           )}
         </div>
 
         {/* Profile information */}
-        <div className="flex flex-col justify-center p-5 sm:p-8 md:w-[52%] md:overflow-y-auto md:p-10 lg:p-14">
-          <p
-            {...anim(
-              120,
-              "mb-3 text-xs font-bold uppercase tracking-[0.22em] text-[#64816B]"
-            )}
-          >
-            {member.group} · {member.role}
-          </p>
+        <div className="flex min-h-0 flex-col p-5 sm:p-8 md:w-[52%] md:overflow-y-auto md:p-10 lg:p-14">
+          <div className="my-auto">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-[#64816B]">
+              <Typewriter text={line1} delay={t1} speed={SPEED} />
+            </p>
 
-          <h3
-            {...anim(
-              200,
-              "text-2xl font-semibold tracking-tight text-[#063D2B] sm:text-3xl lg:text-4xl"
-            )}
-          >
-            {member.name}
-          </h3>
+            <h3 className="text-2xl font-semibold tracking-tight text-[#063D2B] sm:text-3xl lg:text-4xl">
+              <Typewriter text={name} delay={t2} speed={SPEED} />
+            </h3>
 
-          {member.department && (
-            <p
-              {...anim(
-                280,
-                "mt-3 text-xs font-medium uppercase tracking-wider text-[#849486]"
+            {dept && (
+              <p className="mt-3 text-xs font-medium uppercase tracking-wider text-[#849486]">
+                <Typewriter text={dept} delay={t3} speed={SPEED} />
+              </p>
+            )}
+
+            <p className="mt-4 text-sm leading-7 text-[#647568] sm:text-base lg:text-lg lg:leading-8">
+              <Typewriter text={desc} delay={t4} speed={SPEED} />
+            </p>
+
+            {member.focus?.length > 0 && (
+              <div {...reveal(0, "mt-6")}>
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-[#063D2B]">
+                  Focus Areas
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  {member.focus.map((f) => (
+                    <span
+                      key={f}
+                      className="rounded-full border border-[#063D2B]/15 bg-white px-3 py-1 text-xs font-medium text-[#063D2B] sm:text-sm"
+                    >
+                      {f}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {member.skills?.length > 0 && (
+              <div {...reveal(150, "mt-6")}>
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-[#063D2B]">
+                  Technical Skills
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  {member.skills.map((s) => (
+                    <span
+                      key={s}
+                      className="rounded-full border border-[#64816B]/30 bg-[#E9EBDD] px-3 py-1 text-xs font-medium text-[#063D2B] sm:text-sm"
+                    >
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div
+              {...reveal(
+                300,
+                "mt-6 border-t border-[#063D2B]/10 pt-4 text-xs text-[#849486]"
               )}
             >
-              {member.department}
-            </p>
-          )}
-
-          <div {...anim(360, "my-5 h-px w-12 bg-[#64816B]/40")} />
-
-          <p
-            {...anim(
-              440,
-              "text-sm leading-7 text-[#647568] sm:text-base lg:text-lg lg:leading-8"
-            )}
-          >
-            {member.description}
-          </p>
-
-          {member.focus?.length > 0 && (
-            <div {...anim(520, "mt-6")}>
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-[#063D2B]">
-                Focus Areas
-              </p>
-
-              <div className="flex flex-wrap gap-2">
-                {member.focus.map((f) => (
-                  <span
-                    key={f}
-                    className="rounded-full border border-[#063D2B]/15 bg-white px-3 py-1 text-xs font-medium text-[#063D2B] sm:text-sm"
-                  >
-                    {f}
-                  </span>
-                ))}
-              </div>
+              Part of the M9VENDS {member.group.toLowerCase()}
+              {member.department ? ` · ${member.department}` : ""}
             </div>
-          )}
-
-          {member.skills?.length > 0 && (
-            <div {...anim(560, "mt-6")}>
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-[#063D2B]">
-                Technical Skills
-              </p>
-
-              <div className="flex flex-wrap gap-2">
-                {member.skills.map((s) => (
-                  <span
-                    key={s}
-                    className="rounded-full border border-[#64816B]/30 bg-[#E9EBDD] px-3 py-1 text-xs font-medium text-[#063D2B] sm:text-sm"
-                  >
-                    {s}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div
-            {...anim(
-              600,
-              "mt-6 border-t border-[#063D2B]/10 pt-4 text-xs text-[#849486]"
-            )}
-          >
-            Part of the M9VENDS {member.group.toLowerCase()}
-            {member.department ? ` · ${member.department}` : ""}
           </div>
         </div>
       </div>
@@ -582,9 +615,7 @@ export default function TeamInfo() {
         </section>
       </SceneStack>
 
-      {selected && (
-        <MemberModal member={selected} onClose={closeModal} />
-      )}
+      {selected && <MemberModal member={selected} onClose={closeModal} />}
     </>
   );
 }

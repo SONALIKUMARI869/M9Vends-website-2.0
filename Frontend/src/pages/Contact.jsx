@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { submitContact } from "../services/contact.service";
 import SceneStack from "../components/common/SceneStack";
 import { getProductBySlug, products } from "../data/products";
+import emailjs from "@emailjs/browser";
 
 const initialForm = {
   name: "",
@@ -57,21 +57,40 @@ export default function Contact() {
     setError("");
     setSuccess(false);
 
+    const formattedMessage = [
+      form.message.trim(),
+      "",
+      "--- Additional Inquiry Details ---",
+      `Email: ${form.email}`,
+      `Phone: ${form.phone || "Not provided"}`,
+      `Organization: ${form.organization || "Not provided"}`,
+      `Enquiry Category: ${form.enquiryCategory}`,
+      `Product of Interest: ${form.productInterest}`,
+      `Deployment City: ${form.deploymentCity || "Not provided"}`,
+    ].join("\n");
+
+    const templateParams = {
+      name: form.name,
+      email: form.email,
+      title: `${form.enquiryCategory} - ${form.name}`,
+      message: formattedMessage,
+      time: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+    };
+
     try {
-      await submitContact(form);
+      await emailjs.send(
+        import.meta.env.VITE_EMAILJS_SUPPORT_SERVICE_ID,
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+        templateParams,
+        import.meta.env.VITE_EMAILJS_SUPPORT_PUBLIC_KEY
+      );
 
       setSuccess(true);
       setForm({ ...initialForm });
     } catch (err) {
-      console.error(
-        "Contact Submit Error:",
-        err.response?.data || err.message
-      );
+      console.error("EmailJS Error:", err?.text || err?.message || err);
 
-      setError(
-        err.response?.data?.message ||
-        "We couldn't send your inquiry. Please try again."
-      );
+      setError("We couldn't send your inquiry. Please try again.");
     } finally {
       setLoading(false);
     }

@@ -2,10 +2,13 @@ import { Link } from "react-router-dom";
 
 const collaborators = [
   "Lavish Goyal",
-  "Rishi",
+  "Rishi Mishra",
   "Durgesh Varule",
+  "Aanchal Naiwatia",
+  "Sneha Singh",
   "Sonali Kumari",
-  "Sneha",
+  "Soumyadipt Sharma",
+  "Shreyanshu Sahu",
 ];
 
 export default function Collaboration() {

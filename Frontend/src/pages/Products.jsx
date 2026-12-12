@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import SceneStack from "../components/common/SceneStack";
 import { products } from "../data/products";
@@ -295,20 +294,47 @@ export default function Products() {
 
       {/* Closing Video Scene */}
       <section className="relative flex min-h-screen flex-1 flex-col items-center justify-center overflow-hidden bg-[#063D2B]">
-        <video
-          className="absolute inset-0 h-full w-full object-cover object-center"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
+        {/* Video frame: 16:9 box that covers the section, so the button tracks the logo on every screen */}
+        <div
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          style={{ width: "max(100vw, 177.78vh)", aspectRatio: "16 / 9" }}
           aria-hidden="true"
         >
-          <source src={brandFilm} type="video/mp4" />
-        </video>
+          <video
+            className="h-full w-full object-cover"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+          >
+            <source src={brandFilm} type="video/mp4" />
+          </video>
+        </div>
 
         <div className="absolute inset-0 bg-black/20" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#063D2B]/70 via-transparent to-black/20" />
+
+        {/* Button placed over the logo. It sits in the same 16:9 frame as the video,
+            so it stays on the logo at every screen size. Move it with left / top. */}
+        <div
+          className="pointer-events-none absolute left-1/2 top-1/2 z-10 hidden -translate-x-1/2 -translate-y-1/2 [@media(min-aspect-ratio:16/10)]:block"
+          style={{ width: "max(100vw, 177.78vh)", aspectRatio: "16 / 9" }}
+        >
+          <Link
+            to="/contact"
+            className="group pointer-events-auto absolute inline-flex min-h-[88px] -translate-x-1/2 -translate-y-1/2 items-center gap-3 whitespace-nowrap border border-[#F8F5E9]/40 bg-[#063D2B] px-6 py-3 text-xs font-semibold text-[#F8F5E9] shadow-lg transition-colors duration-500 hover:bg-[#F8F5E9] hover:text-[#063D2B]"
+            style={{ left: "90.5%", top: "83%" }}
+          >
+            <span>Discuss Your Requirements</span>
+            <span
+              aria-hidden="true"
+              className="inline-block transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+            >
+              ↗
+            </span>
+          </Link>
+        </div>
 
         <div className="relative z-10 mx-auto w-full max-w-[1240px] px-6 text-center sm:px-8 lg:px-10">
           <p className="mb-5 text-[10px] font-semibold uppercase tracking-[0.28em] text-white sm:text-xs">
@@ -322,18 +348,20 @@ export default function Products() {
             Engineering the Future of Automated Vending
           </h2>
 
-          <Link
-            to="/contact"
-            className="group mt-8 inline-flex min-h-12 items-center gap-4 border border-[#F8F5E9] bg-[#F8F5E9] px-7 py-3 text-sm font-semibold text-[#063D2B] shadow-xl transition-all duration-500 hover:-translate-y-1 hover:bg-[#063D2B] hover:text-[#F8F5E9]"
-          >
-            <span>Discuss Your Requirements</span>
-            <span
-              aria-hidden="true"
-              className="inline-block transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+          <div className="[@media(min-aspect-ratio:16/10)]:hidden">
+            <Link
+              to="/contact"
+              className="group mt-8 inline-flex min-h-12 items-center gap-4 border border-[#F8F5E9] bg-[#F8F5E9] px-7 py-3 text-sm font-semibold text-[#063D2B] shadow-xl transition-all duration-500 hover:-translate-y-1 hover:bg-[#063D2B] hover:text-[#F8F5E9]"
             >
-              ↗
-            </span>
-          </Link>
+              <span>Discuss Your Requirements</span>
+              <span
+                aria-hidden="true"
+                className="inline-block transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+              >
+                ↗
+              </span>
+            </Link>
+          </div>
         </div>
       </section>
     </SceneStack>

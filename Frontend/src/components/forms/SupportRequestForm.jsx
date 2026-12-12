@@ -1,5 +1,5 @@
-
 import { useState } from "react";
+import emailjs from "@emailjs/browser";
 
 const initialForm = {
   fullName: "",
@@ -12,13 +12,17 @@ const initialForm = {
 };
 
 const inputClass =
-  "mt-2 w-full border border-[#DCE3D9] bg-white px-4 py-3 text-sm text-[#142B45] outline-none transition-colors placeholder:text-[#8999A3] focus:border-[#087E83]";
+  "mt-2 w-full border border-[#DCE3D9] bg-white px-4 py-3 text-sm text-[#142B45] outline-none transition-colors placeholder:text-[#8999A3] focus:border-[#087E83] disabled:cursor-not-allowed disabled:opacity-60";
 
 const labelClass = "block text-sm font-semibold text-[#142B45]";
 
 export default function SupportRequestForm() {
   const [form, setForm] = useState(initialForm);
-  const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState({
+    type: "",
+    message: "",
+  });
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -28,20 +32,72 @@ export default function SupportRequestForm() {
       [name]: value,
     }));
 
-    setStatus("");
+    if (status.message) {
+      setStatus({ type: "", message: "" });
+    }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (!form.email.trim() && !form.phone.trim()) {
-      setStatus("Please provide either your email address or phone number so the team can contact you.");
+      setStatus({
+        type: "error",
+        message:
+          "Please provide either your email address or phone number so the team can contact you.",
+      });
       return;
     }
 
-    setStatus(
-      "Your support details are ready. Online support requests are not connected yet. Please contact m9vends@gmail.com for assistance."
-    );
+    setLoading(true);
+    setStatus({ type: "", message: "" });
+
+    const formattedMessage = [
+      form.description.trim(),
+      "",
+      "--- Support Request Details ---",
+      `Full Name: ${form.fullName}`,
+      `Email Address: ${form.email || "Not provided"}`,
+      `Phone Number: ${form.phone || "Not provided"}`,
+      `Preferred Contact Method: ${form.preferredContact}`,
+      `Machine / Product: ${form.machine || "Not specified"}`,
+      `Support Category: ${form.category}`,
+    ].join("\n");
+
+    const templateParams = {
+      name: form.fullName,
+      email: form.email || "no-reply@m9vends.com",
+      title: `Support Request: ${form.category} - ${form.fullName}`,
+      message: formattedMessage,
+      time: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+    };
+
+    try {
+      await emailjs.send(
+        import.meta.env.VITE_EMAILJS_SUPPORT_SERVICE_ID,
+        import.meta.env.VITE_EMAILJS_SUPPORT_TEMPLATE_ID,
+        templateParams,
+        import.meta.env.VITE_EMAILJS_SUPPORT_PUBLIC_KEY
+      );
+
+      setStatus({
+        type: "success",
+        message:
+          "Thank you! Your support request has been submitted successfully. Our team will get back to you soon.",
+      });
+
+      setForm(initialForm);
+    } catch (error) {
+      console.error("Support Submit Error:", error?.text || error?.message || error);
+
+      setStatus({
+        type: "error",
+        message:
+          "We couldn't submit your support request right now. Please try again or email m9vends@gmail.com.",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -100,6 +156,7 @@ export default function SupportRequestForm() {
                   type="text"
                   autoComplete="name"
                   required
+                  disabled={loading}
                   value={form.fullName}
                   onChange={handleChange}
                   placeholder="Your name"
@@ -116,6 +173,7 @@ export default function SupportRequestForm() {
                   name="email"
                   type="email"
                   autoComplete="email"
+                  disabled={loading}
                   value={form.email}
                   onChange={handleChange}
                   placeholder="you@example.com"
@@ -132,6 +190,7 @@ export default function SupportRequestForm() {
                   name="phone"
                   type="tel"
                   autoComplete="tel"
+                  disabled={loading}
                   value={form.phone}
                   onChange={handleChange}
                   placeholder="Your contact number"
@@ -147,6 +206,7 @@ export default function SupportRequestForm() {
                   id="support-contact"
                   name="preferredContact"
                   required
+                  disabled={loading}
                   value={form.preferredContact}
                   onChange={handleChange}
                   className={inputClass}
@@ -165,6 +225,7 @@ export default function SupportRequestForm() {
                 <select
                   id="support-machine"
                   name="machine"
+                  disabled={loading}
                   value={form.machine}
                   onChange={handleChange}
                   className={inputClass}
@@ -194,6 +255,7 @@ export default function SupportRequestForm() {
                   id="support-category"
                   name="category"
                   required
+                  disabled={loading}
                   value={form.category}
                   onChange={handleChange}
                   className={inputClass}
@@ -217,6 +279,7 @@ export default function SupportRequestForm() {
                   name="description"
                   required
                   rows={5}
+                  disabled={loading}
                   value={form.description}
                   onChange={handleChange}
                   placeholder="Describe the issue or assistance you need..."
@@ -227,20 +290,27 @@ export default function SupportRequestForm() {
 
             <button
               type="submit"
-              className="mt-8 inline-flex w-full items-center justify-center bg-[#063D2B] px-8 py-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#004D3B] sm:w-auto"
+              disabled={loading}
+              className="mt-8 inline-flex w-full items-center justify-center bg-[#063D2B] px-8 py-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#004D3B] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
-              Submit Request
-              <span className="ml-3" aria-hidden="true">
-                ↗
-              </span>
+              {loading ? "Submitting Request..." : "Submit Request"}
+              {!loading && (
+                <span className="ml-3" aria-hidden="true">
+                  ↗
+                </span>
+              )}
             </button>
 
-            {status && (
+            {status.message && (
               <p
-                role="status"
-                className="mt-5 border-l-2 border-[#087E83] bg-[#66D1C5]/10 p-4 text-sm leading-6 text-[#142B45]"
+                role={status.type === "error" ? "alert" : "status"}
+                className={`mt-5 border-l-2 p-4 text-sm leading-6 ${
+                  status.type === "error"
+                    ? "border-red-500 bg-red-50 text-red-700"
+                    : "border-[#087E83] bg-[#66D1C5]/10 text-[#142B45]"
+                }`}
               >
-                {status}
+                {status.message}
               </p>
             )}
 

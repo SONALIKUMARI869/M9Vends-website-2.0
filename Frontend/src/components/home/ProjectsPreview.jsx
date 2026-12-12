@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
-import { products as catalog, products } from "../../data/products";
+import { products } from "../../data/products";
 
 const slugByNumber = Object.fromEntries(
-  catalog.map((item) => [item.number, item.slug])
+  products.map((item) => [item.number, item.slug])
 );
 
 export default function ProjectsPreview() {
@@ -44,23 +44,43 @@ export default function ProjectsPreview() {
               key={product.number}
               className="group flex flex-col overflow-hidden border border-[#E1E3D8] bg-[#FDFCF7] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_35px_rgba(6,61,43,0.08)]"
             >
-              {/* Visual Header */}
+              {/* Visual Header: product image, with the old placeholder as fallback */}
               <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden bg-[#E9EBDD]">
-                <div className="absolute inset-3 border border-[#C8D2C2] transition-all duration-500 group-hover:inset-2 group-hover:border-[#64816B]" />
+                {product.image ? (
+                  <>
+                    <img
+                      src={product.image}
+                      alt={product.name || product.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    />
 
-                <div className="relative flex flex-col items-center gap-2 px-4 text-center">
-                  <span className="text-[10px] font-semibold tracking-[0.24em] text-[#64816B]">
-                    M9VENDS
-                  </span>
+                    {/* Soft shade at the top so the number stays readable on any image */}
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/35 to-transparent" />
 
-                  <span className="text-[9px] font-semibold tracking-[0.2em] text-[#64816B]">
-                    {product.category}
-                  </span>
-                </div>
+                    <span className="absolute right-3 top-2.5 text-xs font-semibold text-white">
+                      {product.number}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <div className="absolute inset-3 border border-[#C8D2C2] transition-all duration-500 group-hover:inset-2 group-hover:border-[#64816B]" />
 
-                <span className="absolute right-4 top-3 text-xs font-semibold text-[#64816B]">
-                  {product.number}
-                </span>
+                    <div className="relative flex flex-col items-center gap-2 px-4 text-center">
+                      <span className="text-[10px] font-semibold tracking-[0.24em] text-[#64816B]">
+                        M9VENDS
+                      </span>
+
+                      <span className="text-[9px] font-semibold tracking-[0.2em] text-[#64816B]">
+                        {product.category}
+                      </span>
+                    </div>
+
+                    <span className="absolute right-4 top-3 text-xs font-semibold text-[#64816B]">
+                      {product.number}
+                    </span>
+                  </>
+                )}
               </div>
 
               {/* Product Information */}

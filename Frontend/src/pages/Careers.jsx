@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { applyForCareer } from "../services/application.service";
+import emailjs from "@emailjs/browser";
 import SceneStack from "../components/common/SceneStack";
 
 const initialForm = {
@@ -118,8 +118,29 @@ export default function Careers() {
     setLoading(true);
     setStatus({ type: "", message: "" });
 
+    const formattedMessage = [
+      `Full Name: ${form.name}`,
+      `Email: ${form.email}`,
+      `Phone: ${form.phone}`,
+      `Area of Interest: ${form.role}`,
+      `Resume Google Drive URL: ${form.resume_drive_url}`,
+    ].join("\n");
+
+    const templateParams = {
+      name: form.name,
+      email: form.email,
+      title: `Career Application: ${form.role} - ${form.name}`,
+      message: formattedMessage,
+      time: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+    };
+
     try {
-      await applyForCareer(form);
+      await emailjs.send(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID,
+        import.meta.env.VITE_EMAILJS_CAREER_TEMPLATE_ID,
+        templateParams,
+        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+      );
 
       setStatus({
         type: "success",
@@ -128,16 +149,11 @@ export default function Careers() {
 
       setForm({ ...initialForm });
     } catch (error) {
-      console.error(
-        "Career Submit Error:",
-        error.response?.data || error.message
-      );
+      console.error("Career Submit Error:", error?.text || error?.message || error);
 
       setStatus({
         type: "error",
-        message:
-          error.response?.data?.message ||
-          "We couldn't submit your application. Please try again.",
+        message: "We couldn't submit your application. Please try again.",
       });
     } finally {
       setLoading(false);
@@ -360,10 +376,11 @@ export default function Careers() {
                 <div
                   role={status.type === "error" ? "alert" : "status"}
                   aria-live="polite"
-                  className={`border px-4 py-3.5 text-sm leading-6 ${status.type === "success"
+                  className={`border px-4 py-3.5 text-sm leading-6 ${
+                    status.type === "success"
                       ? "border-[#087E83]/30 bg-[#66D1C5]/15 text-[#063D2B]"
                       : "border-red-300 bg-red-50 text-red-700"
-                    }`}
+                  }`}
                 >
                   {status.message}
                 </div>
